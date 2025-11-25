@@ -169,3 +169,4 @@ C:\Users\Arthur\Desktop\condogest24.11\backend\src\CONDOGEST.Api\obj\Debug\net8.
 C:\Users\Arthur\Desktop\condogest24.11\backend\src\CONDOGEST.Api\obj\Debug\net8.0\CONDOGEST.Api.pdb
 C:\Users\Arthur\Desktop\condogest24.11\backend\src\CONDOGEST.Api\obj\Debug\net8.0\CONDOGEST.Api.genruntimeconfig.cache
 C:\Users\Arthur\Desktop\condogest24.11\backend\src\CONDOGEST.Api\obj\Debug\net8.0\ref\CONDOGEST.Api.dll
+C:\Users\Arthur\Desktop\condogest24.11\backend\src\CONDOGEST.Api\obj\Debug\net8.0\CONDOGEST.Api.sourcelink.json
