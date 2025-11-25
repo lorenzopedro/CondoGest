@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "K6PlHKHw3XeSE7zFFjWKObPYAFYrwqDGFN6RQ1PcmIQ=",
+  "Source": "CONDOGEST.Api",
+  "BasePath": "_content/CONDOGEST.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

@@ -1,0 +1,81 @@
+﻿using api.models;
+using Microsoft.Extensions.Options;
+using MongoDB.Driver;
+using api.services;
+using Microsoft.OpenApi.Models;
+
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+
+        // Configuração do MongoDB
+        builder.Services.Configure<MongoDbSettings>(
+            builder.Configuration.GetSection("MongoDbSettings"));
+
+        builder.Services.AddSingleton<IMongoClient>(sp =>
+        {
+            var settings = sp.GetRequiredService<IOptions<MongoDbSettings>>().Value;
+            return new MongoClient(settings.ConnectionString);
+        });
+
+        builder.Services.AddSingleton<IMongoDatabase>(sp =>
+        {
+            var client = sp.GetRequiredService<IMongoClient>();
+            var settings = sp.GetRequiredService<IOptions<MongoDbSettings>>().Value;
+            return client.GetDatabase(settings.DatabaseName);
+        });
+
+        // Registro dos serviços
+        builder.Services.AddSingleton<FuncionarioService>();
+        builder.Services.AddSingleton<MoradorService>();
+
+        // Configuração CORS para produção
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("AllowFrontend", policy =>
+            {
+                policy.WithOrigins("https://seudominio.com") // Substitua pelo domínio do frontend
+                      .AllowAnyHeader()
+                      .AllowAnyMethod()
+                      .AllowCredentials();
+            });
+        });
+
+        builder.Services.AddControllers();
+        builder.Services.AddEndpointsApiExplorer();
+
+        // Configuração do Swagger - sempre adicionado para permitir geração do documento
+        builder.Services.AddSwaggerGen(c =>
+        {
+            c.SwaggerDoc("v1", new OpenApiInfo 
+            { 
+                Title = "CONDOGEST API", 
+                Version = "v1",
+                Description = "API para gerenciamento de condomínio"
+            });
+        });
+
+        var app = builder.Build();
+
+        // Swagger document generation - sempre habilitado para deployment
+        app.UseSwagger();
+        
+        // Swagger UI apenas em desenvolvimento
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseSwaggerUI(c =>
+            {
+                c.SwaggerEndpoint("/swagger/v1/swagger.json", "CONDOGEST API v1");
+            });
+        }
+
+        app.UseHttpsRedirection();
+        app.UseCors("AllowFrontend");
+
+        app.MapControllers();
+
+        app.Run();
+    }
+}

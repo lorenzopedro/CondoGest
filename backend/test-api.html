@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste CONDOGEST API</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .endpoint { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { background: #e9ecef; padding: 10px; margin-top: 10px; border-radius: 3px; white-space: pre-wrap; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>?? CONDOGEST API - Teste</h1>
+        <p><strong>URL Base:</strong> https://condogestapi-c7hbbbbkh3d0cbba.eastus-01.azurewebsites.net</p>
+
+        <div class="endpoint">
+            <h3>?? 1. Listar Funcionários (GET)</h3>
+            <button onclick="listarFuncionarios()">Testar GET /api/funcionario</button>
+            <div id="result-funcionarios" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <h3>?? 2. Listar Moradores (GET)</h3>
+            <button onclick="listarMoradores()">Testar GET /api/morador</button>
+            <div id="result-moradores" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <h3>? 3. Criar Funcionário (POST)</h3>
+            <input type="text" id="func-nome" placeholder="Nome" value="João Silva">
+            <input type="text" id="func-cpf" placeholder="CPF" value="12345678901">
+            <input type="email" id="func-email" placeholder="Email" value="joao@exemplo.com">
+            <input type="text" id="func-telefone" placeholder="Telefone" value="11999999999">
+            <select id="func-tipo">
+                <option value="0">Administrador</option>
+                <option value="1">Síndico</option>
+                <option value="2">Zelador</option>
+                <option value="3">Outros</option>
+            </select>
+            <input type="password" id="func-senha" placeholder="Senha" value="123456">
+            <button onclick="criarFuncionario()">Criar Funcionário</button>
+            <div id="result-criar-func" class="result" style="display:none;"></div>
+        </div>
+
+        <div class="endpoint">
+            <h3>?? 4. Criar Morador (POST)</h3>
+            <input type="text" id="mor-nome" placeholder="Nome" value="Maria Santos">
+            <input type="text" id="mor-cpf" placeholder="CPF" value="98765432100">
+            <input type="email" id="mor-email" placeholder="Email" value="maria@exemplo.com">
+            <input type="text" id="mor-telefone" placeholder="Telefone" value="11888888888">
+            <input type="text" id="mor-bloco" placeholder="Bloco" value="A">
+            <input type="text" id="mor-apartamento" placeholder="Apartamento" value="101">
+            <input type="password" id="mor-senha" placeholder="Senha" value="123456">
+            <button onclick="criarMorador()">Criar Morador</button>
+            <div id="result-criar-mor" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://condogestapi-c7hbbbbkh3d0cbba.eastus-01.azurewebsites.net';
+
+        async function listarFuncionarios() {
+            try {
+                const response = await fetch(`${API_BASE}/api/funcionario`);
+                const data = await response.json();
+                document.getElementById('result-funcionarios').style.display = 'block';
+                document.getElementById('result-funcionarios').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('result-funcionarios').style.display = 'block';
+                document.getElementById('result-funcionarios').textContent = 'Erro: ' + error.message;
+            }
+        }
+
+        async function listarMoradores() {
+            try {
+                const response = await fetch(`${API_BASE}/api/morador`);
+                const data = await response.json();
+                document.getElementById('result-moradores').style.display = 'block';
+                document.getElementById('result-moradores').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('result-moradores').style.display = 'block';
+                document.getElementById('result-moradores').textContent = 'Erro: ' + error.message;
+            }
+        }
+
+        async function criarFuncionario() {
+            try {
+                const funcionario = {
+                    nome: document.getElementById('func-nome').value,
+                    cpf: document.getElementById('func-cpf').value,
+                    email: document.getElementById('func-email').value,
+                    telefone: document.getElementById('func-telefone').value,
+                    tipo: parseInt(document.getElementById('func-tipo').value),
+                    dataAdmissao: new Date().toISOString(),
+                    ativo: true
+                };
+
+                const senha = document.getElementById('func-senha').value;
+                
+                const response = await fetch(`${API_BASE}/api/funcionario?senha=${encodeURIComponent(senha)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(funcionario)
+                });
+
+                document.getElementById('result-criar-func').style.display = 'block';
+                if (response.ok) {
+                    document.getElementById('result-criar-func').textContent = 'Funcionário criado com sucesso!';
+                } else {
+                    const error = await response.text();
+                    document.getElementById('result-criar-func').textContent = 'Erro: ' + error;
+                }
+            } catch (error) {
+                document.getElementById('result-criar-func').style.display = 'block';
+                document.getElementById('result-criar-func').textContent = 'Erro: ' + error.message;
+            }
+        }
+
+        async function criarMorador() {
+            try {
+                const morador = {
+                    nome: document.getElementById('mor-nome').value,
+                    cpf: document.getElementById('mor-cpf').value,
+                    email: document.getElementById('mor-email').value,
+                    telefone: document.getElementById('mor-telefone').value,
+                    bloco: document.getElementById('mor-bloco').value,
+                    apartamento: document.getElementById('mor-apartamento').value,
+                    temVeiculo: false,
+                    ativo: true
+                };
+
+                const senha = document.getElementById('mor-senha').value;
+                
+                const response = await fetch(`${API_BASE}/api/morador?senha=${encodeURIComponent(senha)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(morador)
+                });
+
+                document.getElementById('result-criar-mor').style.display = 'block';
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('result-criar-mor').textContent = 'Morador criado com sucesso!\n' + JSON.stringify(data, null, 2);
+                } else {
+                    const error = await response.text();
+                    document.getElementById('result-criar-mor').textContent = 'Erro: ' + error;
+                }
+            } catch (error) {
+                document.getElementById('result-criar-mor').style.display = 'block';
+                document.getElementById('result-criar-mor').textContent = 'Erro: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

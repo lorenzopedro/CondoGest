@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\CONDOGEST.Api.props" />
+</Project>

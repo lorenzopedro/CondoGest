@@ -1,0 +1,4 @@
+{
+    "appService.defaultWebAppToDeploy": "/subscriptions/d1995d35-4ba1-46c1-98f9-42e17a7c821d/resourceGroups/CONDOGESTAPI/providers/Microsoft.Web/sites/CONDOGESTApi20251108174102",
+    "appService.deploySubpath": "."
+}
