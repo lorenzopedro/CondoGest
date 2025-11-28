@@ -1,0 +1,7 @@
+# Exemplo do conteúdo do arquivo .gitignore:
+
+# Ignora a pasta "node_modules" na raiz ou em subdiretórios
+/backend/src/CONDOGEST.Api/bin
+
+# Ignora a pasta "build" apenas na raiz do projeto
+/backend/src/CONDOGEST.Api/obj
