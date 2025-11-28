@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CONDOGEST.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9dc287033c1a598d993d36962a55b15e8a514ef2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f027cc65aa3ae5a78ecfbfda8a854e5c0e505660")]
 [assembly: System.Reflection.AssemblyProductAttribute("CONDOGEST.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CONDOGEST.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

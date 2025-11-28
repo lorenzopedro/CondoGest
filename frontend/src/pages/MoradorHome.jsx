@@ -4,7 +4,9 @@ import {
   apiCriarReserva,
   apiGetAvisos,
   apiGetAreas,
-  apiGetReservasMorador
+  apiGetReservasMorador,
+  apiGetForum,
+  apiCriarForumMessage
 } from '../services/api'
 
 const STATUS = {
@@ -71,6 +73,8 @@ export default function MoradorHome() {
     mensagem: ''
   })
   const [forumMessages, setForumMessages] = useState([])
+  const [loadingForum, setLoadingForum] = useState(false)
+  const [msgForum, setMsgForum] = useState('')
 
   useEffect(() => {
     const stored = localStorage.getItem('userData')
@@ -91,6 +95,7 @@ export default function MoradorHome() {
     carregarAreas(parsed)
     carregarAvisos(parsed)
     carregarReservas(parsed)
+    carregarForum(parsed)
   }, [navigate])
 
   async function carregarAreas(u) {
@@ -125,6 +130,18 @@ export default function MoradorHome() {
       setMinhasReservas(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Erro ao carregar reservas do morador', err)
+    }
+  }
+
+  async function carregarForum(u) {
+    setLoadingForum(true)
+    try {
+      const data = await apiGetForum(u.condominio)
+      setForumMessages(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error('Erro ao carregar fórum', err)
+    } finally {
+      setLoadingForum(false)
     }
   }
 
@@ -184,20 +201,27 @@ export default function MoradorHome() {
     setForumForm(prev => ({ ...prev, [field]: value }))
   }
 
-  const handleForumSubmit = (e) => {
+  const handleForumSubmit = async (e) => {
     e.preventDefault()
+    setMsgForum('')
     if (!forumForm.mensagem.trim()) return
 
-    const novoItem = {
-      id: Date.now(),
-      tipo: forumForm.tipo,
-      mensagem: forumForm.mensagem.trim(),
-      criadoEm: new Date().toISOString(),
-      autor: user?.nome || 'Morador'
-    }
+    try {
+      await apiCriarForumMessage({
+        condominio: user.condominio,
+        tipo: forumForm.tipo,
+        mensagem: forumForm.mensagem.trim(),
+        autor: user.nome,
+        unidade: user.unidade
+      })
 
-    setForumMessages(prev => [novoItem, ...prev])
-    setForumForm({ tipo: 'reclamacao', mensagem: '' })
+      setForumForm({ tipo: 'reclamacao', mensagem: '' })
+      setMsgForum('Mensagem enviada com sucesso!')
+      await carregarForum(user)
+    } catch (err) {
+      console.error(err)
+      setMsgForum('Erro ao enviar mensagem.')
+    }
   }
 
   if (!user) {
@@ -504,9 +528,14 @@ export default function MoradorHome() {
                 }}
               >
                 Espaço para registrar reclamações, sugestões ou observações
-                sobre o condomínio. Em uma próxima etapa, essas mensagens podem
-                ser integradas ao painel do síndico.
+                sobre o condomínio. As mensagens são visualizadas pelo síndico.
               </p>
+
+              {msgForum && (
+                <div className="alert" style={{ marginBottom: '12px' }}>
+                  {msgForum}
+                </div>
+              )}
 
               <div
                 className="summary-card"
@@ -567,16 +596,18 @@ export default function MoradorHome() {
                   color: '#123f3a'
                 }}
               >
-                Histórico de mensagens (local)
+                Histórico de mensagens
               </h3>
 
-              {forumMessages.length === 0 && (
+              {loadingForum && <div className="loading">Carregando...</div>}
+
+              {!loadingForum && forumMessages.length === 0 && (
                 <p style={{ fontSize: '14px', color: '#666' }}>
                   Nenhuma mensagem registrada ainda.
                 </p>
               )}
 
-              {forumMessages.length > 0 && (
+              {!loadingForum && forumMessages.length > 0 && (
                 <div className="announcements-list">
                   {forumMessages.map(msg => (
                     <div

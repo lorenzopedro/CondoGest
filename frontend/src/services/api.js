@@ -177,3 +177,22 @@ export async function apiCriarSindico(payload) {
   })
   return handleResponse(res)
 }
+
+// Métodos para o Fórum
+export async function apiGetForum(condominio) {
+  const url = new URL(`${API_URL}/api/forum`)
+  if (condominio) {
+    url.searchParams.set('condominio', condominio)
+  }
+  const res = await fetch(url.toString())
+  return handleResponse(res)
+}
+
+export async function apiCriarForumMessage(payload) {
+  const res = await fetch(`${API_URL}/api/forum`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  return handleResponse(res)
+}

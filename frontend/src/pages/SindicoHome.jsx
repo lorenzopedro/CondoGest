@@ -6,7 +6,8 @@ import {
   apiGetAreas,
   apiCriarArea,
   apiCriarAviso,
-  apiCriarSindico
+  apiCriarSindico,
+  apiGetForum
 } from '../services/api'
 
 const STATUS = {
@@ -49,6 +50,10 @@ export default function SindicoHome() {
     telefone: '',
     senha: ''
   })
+
+  const [forumMessages, setForumMessages] = useState([])
+  const [loadingForum, setLoadingForum] = useState(false)
+
   const [msgGeral, setMsgGeral] = useState('')
 
   useEffect(() => {
@@ -71,7 +76,8 @@ export default function SindicoHome() {
   async function carregarDados(u) {
     await Promise.all([
       carregarReservas(u),
-      carregarAreas(u)
+      carregarAreas(u),
+      carregarForum(u)
     ])
   }
 
@@ -93,6 +99,18 @@ export default function SindicoHome() {
       setAreas(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Erro ao carregar áreas', err)
+    }
+  }
+
+  async function carregarForum(u) {
+    setLoadingForum(true)
+    try {
+      const data = await apiGetForum(u.condominio)
+      setForumMessages(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error('Erro ao carregar mensagens do fórum', err)
+    } finally {
+      setLoadingForum(false)
     }
   }
 
@@ -239,6 +257,12 @@ export default function SindicoHome() {
           📅 Reservas
         </button>
         <button
+          className={`tab ${activeTab === 'forum' ? 'active' : ''}`}
+          onClick={() => setActiveTab('forum')}
+        >
+          💬 Fórum / Ocorrências
+        </button>
+        <button
           className={`tab ${activeTab === 'admin' ? 'active' : ''}`}
           onClick={() => setActiveTab('admin')}
         >
@@ -346,6 +370,63 @@ export default function SindicoHome() {
                           </span>
                         )}
                       </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+
+        {activeTab === 'forum' && (
+          <div className="forum">
+            <section className="section">
+              <h2>💬 Ocorrências e Mensagens</h2>
+              <button className="button" style={{marginBottom:'16px', width:'auto'}} onClick={() => carregarForum(user)}>
+                Atualizar Lista
+              </button>
+
+              {loadingForum && <div className="loading">Carregando mensagens...</div>}
+
+              {!loadingForum && forumMessages.length === 0 && (
+                <p style={{ fontSize: '14px', color: '#666' }}>
+                  Nenhuma mensagem registrada pelos moradores.
+                </p>
+              )}
+
+              {!loadingForum && forumMessages.length > 0 && (
+                <div className="announcements-list">
+                  {forumMessages.map(msg => (
+                    <div
+                      key={msg.id}
+                      className="announcement-item priority-baixa"
+                    >
+                      <div className="announcement-content">
+                        <h4>
+                          {msg.tipo === 'reclamacao'
+                            ? 'Reclamação'
+                            : msg.tipo === 'sugestao'
+                            ? 'Sugestão'
+                            : msg.tipo === 'elogio'
+                            ? 'Elogio'
+                            : 'Mensagem'}
+                        </h4>
+                        <p
+                          style={{
+                            fontSize: '12px',
+                            color: '#888',
+                            marginBottom: '4px'
+                          }}
+                        >
+                          {msg.criadoEm
+                            ? new Date(msg.criadoEm).toLocaleString('pt-BR')
+                            : ''}
+                          {' • '}
+                          <strong>{msg.autor}</strong> ({msg.unidade})
+                        </p>
+                        <p>{msg.mensagem}</p>
+                      </div>
+                      <span className="priority-badge">💭</span>
                     </div>
                   ))}
                 </div>

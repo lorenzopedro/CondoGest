@@ -72,6 +72,7 @@ namespace CONDOGEST.Api
             builder.Services.AddScoped<ReservaService>();
             builder.Services.AddScoped<AreaService>();
             builder.Services.AddScoped<AvisoService>();
+            builder.Services.AddScoped<ForumService>();
 
             builder.Services.AddControllers();
 
